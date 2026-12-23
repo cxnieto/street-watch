@@ -38,7 +38,7 @@ def by_model(text: str, model: str = "qwen2.5:7b", host: str = "http://localhost
             "prompt": PROMPT.format(text=text),
             "stream": False,
             "format": "json",
-            "options": {"temperature": 0},
+            "options": {"temperature": 0, "num_predict": 200},
         }
     ).encode()
     req = urllib.request.Request(f"{host}/api/generate", body, {"Content-Type": "application/json"})
