@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>street-watch</title>
+<style>
+:root{--bg:#0a0f1e;--card:#111a2e;--line:#1d2a44;--text:#e6f1ff;--dim:#8892b0;--mint:#64ffda;--red:#ff6b81}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:980px;margin:0 auto;padding:1.6rem 1.1rem 4rem;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:1.6rem}
+h1{font-size:1.5rem;margin:0 0 .2rem}h2{font-size:1.1rem;margin:0 0 .8rem}
+.muted{color:var(--dim);font-size:.9rem}
+form,.item,.notice{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem}
+label{display:block;font-size:.88rem;color:var(--dim);margin:.7rem 0 .25rem}
+input,textarea,select{width:100%;padding:.6rem .7rem;border-radius:8px;border:1px solid var(--line);background:#0d1426;color:var(--text);font:inherit}
+textarea{min-height:90px;resize:vertical}
+button{margin-top:1rem;padding:.65rem 1rem;border:0;border-radius:8px;background:var(--mint);color:#0a0f1e;font:600 1rem system-ui;cursor:pointer}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:.4rem}
+button:disabled{opacity:.6;cursor:wait}
+.notice{margin-top:1rem;border-color:var(--mint)}.notice.bad{border-color:var(--red)}
+.item{display:grid;grid-template-columns:88px 1fr;gap:.9rem;margin-bottom:.8rem}
+.item img{width:88px;height:88px;object-fit:cover;border-radius:8px;background:#0d1426}
+.score{font:600 .8rem ui-monospace,monospace;color:var(--mint)}
+.item ul{margin:.3rem 0 0;padding-left:1.1rem;color:var(--dim);font-size:.86rem}
+@media (max-width:760px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<section>
+<h1>Reporta una calle</h1>
+<p class="muted">Una foto y dónde está. Si alguien ya lo reportó, te sumas a su reporte en vez de repetirlo.</p>
+<form id="report">
+<label for="text">¿Qué pasa?</label>
+<textarea id="text" name="text" placeholder="Hueco grande en la Vía España frente al Rey, ya se cayó una moto"></textarea>
+<label for="street">Calle (si no la escribiste arriba)</label>
+<input id="street" name="street" placeholder="Vía España" autocomplete="off">
+<label for="category">Tipo</label>
+<select id="category" name="category">
+<option value="">Que lo adivine por el texto</option>
+<option value="hueco">Hueco</option><option value="inunda">Se inunda</option>
+<option value="alcantarilla">Alcantarilla o tapa</option><option value="pintura">Pintura o señales</option>
+<option value="otro">Otro</option>
+</select>
+<label for="photo">Foto</label>
+<input id="photo" name="photo" type="file" accept="image/*" capture="environment" required>
+<button id="send" type="submit">Enviar reporte</button>
+</form>
+<div id="notice" role="status" aria-live="polite"></div>
+</section>
+<section>
+<h2>Qué arreglar primero</h2>
+<p class="muted">Ordenado por peligro, categoría, cuántos vecinos lo reportan y cuánto tiempo lleva abierto. Cada puesto dice por qué.</p>
+<div id="queue"></div>
+</section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+
+function notice(html, bad = false) {
+  $("#notice").innerHTML = html ? `<div class="notice ${bad ? "bad" : ""}">${html}</div>` : "";
+}
+
+async function loadQueue() {
+  const rows = await (await fetch("/api/queue")).json();
+  $("#queue").innerHTML = rows.length ? rows.map((r, i) => `
+    <article class="item">
+      ${r.photo ? `<img src="/photos/${esc(r.photo)}" alt="Foto de ${esc(r.street)}">` : "<div></div>"}
+      <div><div class="score">#${i + 1} · ${r.score.toFixed(1)} puntos · ${r.reports} reporte${r.reports > 1 ? "s" : ""}</div>
+      <strong>${esc(r.street)}</strong> <span class="muted">${esc(r.reference)}</span>
+      <ul>${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    </article>`).join("") : '<p class="muted">Todavía no hay reportes abiertos.</p>';
+}
+
+async function send(form, force = false) {
+  const data = new FormData(form);
+  if (force) data.set("force", "true");
+  $("#send").disabled = true;
+  try {
+    const res = await fetch("/api/reports", { method: "POST", body: data });
+    const body = await res.json();
+    const d = body.detail ?? {};
+    if (res.ok) {
+      form.reset();
+      notice(`Gracias. Quedó como <strong>${esc(body.calle)}</strong> (${esc(body.categoria)}).`);
+      loadQueue();
+    } else if (res.status === 409) {
+      notice(`${esc(d.message)}<ul>${d.candidates.map((c) => `<li><strong>${esc(c.street)}</strong>: ${esc(c.reasons.join(", "))}
+        <button type="button" data-join="${c.id}">Sumarme a este</button></li>`).join("")}</ul>
+        <button type="button" class="ghost" data-force>Es otro problema</button>`);
+    } else {
+      const msg = typeof d === "string" ? d : d.message ?? "No se pudo enviar";
+      notice(`${esc(msg)}${d.problems?.length ? `<ul>${d.problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}`, true);
+    }
+  } catch {
+    notice("No hay conexión con el servidor. Intenta de nuevo.", true);
+  } finally {
+    $("#send").disabled = false;
+  }
+}
+
+$("#report").addEventListener("submit", (e) => { e.preventDefault(); send(e.target); });
+$("#notice").addEventListener("click", async (e) => {
+  const form = $("#report");
+  if (e.target.dataset.force !== undefined) return send(form, true);
+  const id = e.target.dataset.join;
+  if (!id) return;
+  e.target.disabled = true;
+  const data = new FormData();
+  data.set("text", form.text.value);
+  if (form.photo.files[0]) data.set("photo", form.photo.files[0]);
+  const res = await fetch(`/api/reports/${id}/confirm`, { method: "POST", body: data });
+  if (res.ok) { form.reset(); notice("Listo, te sumaste al reporte. Eso lo sube en la lista."); loadQueue(); }
+  else { e.target.disabled = false; notice("No se pudo sumar el reporte.", true); }
+});
+loadQueue();
+</script>
+</body>
+</html>

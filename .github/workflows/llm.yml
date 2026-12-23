@@ -1,0 +1,28 @@
+name: llm
+
+# Extracts fields with real local models. Starts by hand or when the summary code changes.
+on:
+  workflow_dispatch:
+  push:
+    paths: [src/street_watch/extract.py, evals/llm_extract.py, .github/workflows/llm.yml]
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ["qwen2.5:1.5b", "qwen2.5:7b"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - run: |
+          ollama list || nohup ollama serve > /dev/null 2>&1 &
+          timeout 60 sh -c "until ollama list 2> /dev/null; do sleep 1; done"
+      - run: ollama pull "${{ matrix.model }}"
+      - run: python evals/llm_extract.py "${{ matrix.model }}"
