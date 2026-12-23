@@ -44,7 +44,15 @@ What these say:
 - The rules read street names by their capital letters. "via españa" in lowercase is mostly missed, which is why the model step exists.
 - An earlier version of the benchmark changed the shape of the image when "re-sending" it, something chat apps do not do. That cost 7 matches. I fixed the benchmark, not the threshold.
 
-**With a real model** (`evals/llm_extract.py`, GitHub Actions on Ollama): results pending.
+**With a real model** (`evals/llm_extract.py`, GitHub Actions on Ollama, same 120 complaints):
+
+| | Rules | qwen2.5 1.5B | qwen2.5 7B |
+|---|---:|---:|---:|
+| Street found | 75 | 96 | 111 |
+| … written in lowercase (43) | 5 | 27 | 37 |
+| Category right | 120 | 114 | 120 |
+
+Any street the model returns that is not in the complaint is discarded, so a wrong answer falls back to the rules instead of inventing a place. Category stays with the rules: on fixed words like "hueco" or "se inunda" they are already right.
 
 ## Limits
 
