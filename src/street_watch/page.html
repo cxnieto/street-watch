@@ -4,44 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>street-watch</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111a2e'/%3E%3Cpath d='M12 27l2-22h4l2 22z' fill='%238892b0'/%3E%3Cellipse cx='16' cy='20' rx='7' ry='3' fill='%2364ffda'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f343b'/%3E%3Cpath d='M12 27l2-22h4l2 22z' fill='%23cdd2d8'/%3E%3Cellipse cx='16' cy='20' rx='7' ry='3' fill='%23ff7a00'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#0a0f1e;--card:#111a2e;--line:#1d2a44;--text:#e6f1ff;--dim:#8892b0;--mint:#64ffda;--red:#ff6b81}
+:root{--ink:#22262b;--dim:#5a616b;--line:#cdd2d8;--road:#2f343b;--sign:#ff7a00;--deep:#a84700;--red:#b3261e;--ok:#17693a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:980px;margin:0 auto;padding:1.6rem 1.1rem 4rem;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:1.6rem}
-h1{font-size:1.5rem;margin:0 0 .2rem}h2{font-size:1.1rem;margin:0 0 .8rem}
-.muted{color:var(--dim);font-size:.9rem}
-form,.item,.notice{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem}
-label{display:block;font-size:.88rem;color:var(--dim);margin:.7rem 0 .25rem}
-input,textarea,select{width:100%;padding:.6rem .7rem;border-radius:8px;border:1px solid var(--line);background:#0d1426;color:var(--text);font:inherit}
-textarea{min-height:90px;resize:vertical}
-button{margin-top:1rem;padding:.65rem 1rem;border:0;border-radius:8px;background:var(--mint);color:#0a0f1e;font:600 1rem system-ui;cursor:pointer}
-button.ghost{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:.4rem}
-button:disabled{opacity:.6;cursor:wait}
-.photo{position:relative;display:grid;place-items:center;min-height:120px;border:2px dashed var(--dim);border-radius:10px;overflow:hidden;text-align:center;font-weight:600}.photo:hover,.photo:focus-within{border-color:var(--mint)}.photo:focus-within{outline:2px solid var(--mint);outline-offset:2px}
-.photo input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.photo img{width:100%;max-height:260px;object-fit:cover}.photo img:not([hidden])+span{position:absolute;bottom:8px;padding:.25rem .8rem;border-radius:7px;background:#0a0f1ee0;font-size:.9rem;pointer-events:none}
-.notice{margin-top:1rem;border-color:var(--mint)}.notice.bad{border-color:var(--red)}
-.item{display:grid;grid-template-columns:88px 1fr;gap:.9rem;margin-bottom:.8rem}
-.item img{width:88px;height:88px;object-fit:cover;border-radius:8px;background:#0d1426}
-.score{font:600 .8rem ui-monospace,monospace;color:var(--mint)}
-.item ul{margin:.3rem 0 0;padding-left:1.1rem;color:var(--dim);font-size:.86rem}
-@media (max-width:760px){main{grid-template-columns:1fr}}
+body{margin:0;background:#eceff2;color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.road{background:var(--road);color:#fff;padding:2.2rem 1.1rem 0}
+.road>div{max-width:1040px;margin:0 auto;padding-bottom:1.6rem}
+.road::after{content:"";display:block;height:8px;margin:0 -1.1rem;background:repeating-linear-gradient(90deg,#fff 0 48px,transparent 48px 84px)}
+h1{font-size:clamp(1.9rem,6vw,3.1rem);line-height:1.05;letter-spacing:-.025em;margin:0 0 .6rem;text-wrap:balance}
+.road p{margin:0;max-width:40rem;color:#d5dae0;font-size:1.08rem}
+main{max-width:calc(1040px + 2.2rem);margin:0 auto;padding:2rem 1.1rem 4rem;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2.4rem;align-items:start}
+h2{font-size:1.35rem;margin:0 0 .3rem;letter-spacing:-.01em}
+.muted{color:var(--dim);margin:0 0 1rem}
+form,.notice{background:#fff;border-radius:12px;padding:1.2rem}
+label{display:block;font-weight:600;margin:1.1rem 0 .35rem}form>label:first-of-type{margin-top:0}label small{font-weight:400;color:var(--dim)}
+input,textarea,select{width:100%;padding:.7rem .8rem;border-radius:8px;border:1.5px solid #8b939d;background:#fff;color:var(--ink);font:inherit}
+textarea{min-height:92px;resize:vertical}
+button{margin-top:1.2rem;min-height:48px;padding:.6rem 1.2rem;border:0;border-radius:8px;background:var(--sign);color:#1d0d00;font:700 1.05rem system-ui,sans-serif;cursor:pointer}
+#send{width:100%}
+button.ghost{background:none;border:1.5px solid var(--ink);color:var(--ink)}
+li button{margin:.5rem 0 .3rem;display:block}
+button:hover{filter:brightness(1.06)}button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #1864ab;outline-offset:2px}
+.photo{position:relative;display:grid;place-items:center;min-height:150px;border:2px dashed #8b939d;border-radius:10px;overflow:hidden;text-align:center;font-weight:600}
+.photo:hover{border-color:var(--deep)}.photo:focus-within{outline:3px solid #1864ab;outline-offset:2px}
+.photo input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.photo img{width:100%;max-height:260px;object-fit:cover}
+.photo img:not([hidden])+span{position:absolute;bottom:8px;padding:.3rem .9rem;border-radius:7px;background:#22262be8;color:#fff;font-size:.95rem;pointer-events:none}
+.notice{margin-top:1rem;border:2px solid var(--ok)}.notice.ask{border-color:var(--sign)}.notice.bad{border-color:var(--red)}.notice ul{margin:.6rem 0 0;padding-left:1.1rem}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr) 112px;gap:1.1rem;padding:1.2rem 0;border-top:1px solid var(--line)}
+.sign{width:44px;height:44px;margin:9px 0 0 9px;border-radius:6px;transform:rotate(45deg);background:var(--sign);display:grid;place-items:center;box-shadow:inset 0 0 0 3px var(--sign),inset 0 0 0 5px #1d0d00}
+.sign b{transform:rotate(-45deg);font-size:1.25rem;color:#1d0d00}
+.item h3{font-size:1.2rem;margin:0;line-height:1.25}
+.item img{width:112px;height:112px;object-fit:cover;border-radius:8px;background:var(--line)}
+.item dl{margin:.7rem 0 0;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:.35rem .8rem;align-items:center}
+.item dt{overflow-wrap:anywhere}.item dd{margin:0;height:8px;border-radius:4px;background:#d8dde3}
+.item dd i{display:block;height:100%;border-radius:4px;background:var(--deep)}
+@media (max-width:820px){main{grid-template-columns:1fr}.item{grid-template-columns:56px minmax(0,1fr)}.item img{grid-column:2;width:100%;height:150px}.sign{margin-left:4px}}
 </style>
 </head>
 <body>
+<header class="road"><div>
+<h1>¿Tu calle está dañada?</h1>
+<p>Toma una foto y di dónde es. Si otro vecino ya la reportó, te sumas a su reporte y sube en la lista.</p>
+</div></header>
 <main>
 <section>
-<h1>Reporta una calle</h1>
-<p class="muted">Una foto y dónde está. Si alguien ya lo reportó, te sumas a su reporte en vez de repetirlo.</p>
 <form id="report">
 <label for="text">¿Qué pasa?</label>
 <textarea id="text" name="text" placeholder="Hueco grande en la Vía España frente al Rey, ya se cayó una moto"></textarea>
-<label for="street">Calle (si no la escribiste arriba)</label>
+<label for="street">Calle <small>si no la escribiste arriba</small></label>
 <input id="street" name="street" placeholder="Vía España" autocomplete="off">
-<label for="category">Tipo</label>
+<label for="category">Tipo de problema</label>
 <select id="category" name="category">
-<option value="">Que lo adivine por el texto</option>
+<option value="">Según lo que escribí arriba</option>
 <option value="hueco">Hueco</option><option value="inunda">Se inunda</option>
 <option value="alcantarilla">Alcantarilla o tapa</option><option value="pintura">Pintura o señales</option>
 <option value="otro">Otro</option>
@@ -54,7 +70,7 @@ button:disabled{opacity:.6;cursor:wait}
 </section>
 <section>
 <h2>Qué arreglar primero</h2>
-<p class="muted">Ordenado por peligro, categoría, cuántos vecinos lo reportan y cuánto tiempo lleva abierto. Cada puesto dice por qué.</p>
+<p class="muted">Las barras muestran cuánto pesa cada razón en su puesto.</p>
 <div id="queue"></div>
 </section>
 </main>
@@ -62,19 +78,27 @@ button:disabled{opacity:.6;cursor:wait}
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 
-function notice(html, bad = false) {
-  $("#notice").innerHTML = html ? `<div class="notice ${bad ? "bad" : ""}">${html}</div>` : "";
+function notice(html, kind = "") {
+  $("#notice").innerHTML = html ? `<div class="notice ${kind}">${html}</div>` : "";
+  $("#notice").scrollIntoView({ block: "nearest" });
+}
+
+const WORST = 5;
+function reason(text) {
+  const [, words, points] = /^(.*) \(\+([\d.]+)\)$/.exec(text) ?? [, text, 0];
+  const say = words[0].toUpperCase() + words.slice(1);
+  return `<dt>${esc(say)}</dt><dd title="${points} puntos"><i style="width:${Math.max(6, Math.min(100, points / WORST * 100))}%"></i></dd>`;
 }
 
 async function loadQueue() {
   const rows = await (await fetch("/api/queue")).json();
   $("#queue").innerHTML = rows.length ? rows.map((r, i) => `
     <article class="item">
-      ${r.photo ? `<img src="/photos/${esc(r.photo)}" alt="Foto de ${esc(r.street)}">` : "<div></div>"}
-      <div><div class="score">#${i + 1} · ${r.score.toFixed(1)} puntos · ${r.reports} reporte${r.reports > 1 ? "s" : ""}</div>
-      <strong>${esc(r.street)}</strong> <span class="muted">${esc(r.reference)}</span>
-      <ul>${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-    </article>`).join("") : '<p class="muted">Todavía no hay reportes abiertos.</p>';
+      <div class="sign" aria-hidden="true"><b>${i + 1}</b></div>
+      <div><h3>${esc(r.street)}</h3>${r.reference ? `<span class="muted">${esc(r.reference)}</span>` : ""}
+      <dl>${r.reasons.map(reason).join("")}</dl></div>
+      ${r.photo ? `<img src="/photos/${esc(r.photo)}" alt="Foto de ${esc(r.street)}" loading="lazy">` : ""}
+    </article>`).join("") : '<p class="muted">Todavía no hay calles reportadas. La primera puede ser la tuya.</p>';
 }
 
 async function send(form, force = false) {
@@ -87,18 +111,18 @@ async function send(form, force = false) {
     const d = body.detail ?? {};
     if (res.ok) {
       form.reset();
-      notice(`Gracias. Quedó como <strong>${esc(body.calle)}</strong> (${esc(body.categoria)}).`);
+      notice(`Gracias. Quedó como <strong>${esc(body.calle)}</strong> (${esc(body.tipo)}). Ya está en la lista.`);
       loadQueue();
     } else if (res.status === 409) {
       notice(`${esc(d.message)}<ul>${d.candidates.map((c) => `<li><strong>${esc(c.street)}</strong>: ${esc(c.reasons.join(", "))}
         <button type="button" data-join="${c.id}">Sumarme a este</button></li>`).join("")}</ul>
-        <button type="button" class="ghost" data-force>Es otro problema</button>`);
+        <button type="button" class="ghost" data-force>Es otro problema</button>`, "ask");
     } else {
       const msg = typeof d === "string" ? d : d.message ?? "No se pudo enviar";
-      notice(`${esc(msg)}${d.problems?.length ? `<ul>${d.problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}`, true);
+      notice(`${esc(msg)}${d.problems?.length ? `<ul>${d.problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}`, "bad");
     }
   } catch {
-    notice("No hay conexión con el servidor. Intenta de nuevo.", true);
+    notice("No hay conexión con el servidor. Intenta de nuevo.", "bad");
   } finally {
     $("#send").disabled = false;
   }
@@ -116,7 +140,7 @@ $("#notice").addEventListener("click", async (e) => {
   if (form.photo.files[0]) data.set("photo", form.photo.files[0]);
   const res = await fetch(`/api/reports/${id}/confirm`, { method: "POST", body: data });
   if (res.ok) { form.reset(); notice("Listo, te sumaste al reporte. Eso lo sube en la lista."); loadQueue(); }
-  else { e.target.disabled = false; notice("No se pudo sumar el reporte.", true); }
+  else { e.target.disabled = false; notice("No se pudo sumar el reporte.", "bad"); }
 });
 $("#photo").addEventListener("change", (e) => show(e.target.files[0]));
 $("#report").addEventListener("reset", () => show());

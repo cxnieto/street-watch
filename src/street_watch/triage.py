@@ -16,6 +16,14 @@ DANGER = {
     "accidente": 3, "herido": 3, "moto": 2, "motos": 2, "profundo": 2, "escuela": 2, "colegio": 2, "ninos": 2,
     "hospital": 2, "de noche": 1, "sin luz": 1, "se cayo": 3, "llanta": 1, "rueda": 1, "abierta": 2, "tapa": 1,
 }  # fmt: skip
+CATEGORY_NAMES = {
+    "hueco": "hueco",
+    "inunda": "se inunda",
+    "alcantarilla": "alcantarilla o tapa",
+    "pintura": "pintura o señales",
+    "otro": "otro problema",
+}
+SPELLED = {"ninos": "niños", "se cayo": "se cayó"}
 CATEGORY_WORDS = {
     "hueco": ("hueco", "bache", "crater", "hundimiento", "pothole"),
     "inunda": ("inunda", "agua estancada", "se llena de agua", "charco", "flood"),
@@ -69,7 +77,7 @@ def duplicates(new: Report, existing: list[Report]) -> list[tuple[Report, list[s
         same_place = any(r.startswith(("a ", "misma calle")) for r in reasons)
         if strong or (same_place and new.category == old.category):
             if new.category == old.category:
-                reasons.append(f"misma categoría ({new.category})")
+                reasons.append(f"mismo problema ({CATEGORY_NAMES.get(new.category, new.category)})")
             found.append((old, reasons))
     return sorted(found, key=lambda pair: -len(pair[1]))
 
@@ -78,14 +86,16 @@ def priority(r: Report, today: date | None = None) -> tuple[float, list[str]]:
     """Score with its parts, so the person who schedules repairs can see why."""
     today = today or date.today()
     days = (today - r.created).days
+    neighbors = r.confirmations + 1
     parts = {
-        f"categoría {r.category}": CATEGORY_WEIGHT.get(r.category, 1.0),
-        f"{r.confirmations + 1} vecinos lo reportan": 2 * math.log2(r.confirmations + 2) - 2,
-        f"{days} días abierto": min(days / 30, 3.0),
+        f"tipo: {CATEGORY_NAMES.get(r.category, r.category)}": CATEGORY_WEIGHT.get(r.category, 1.0),
+        f"{neighbors} vecinos lo reportan" if neighbors > 1 else "1 vecino lo reporta": 2 * math.log2(neighbors + 1)
+        - 2,
+        f"{days} días abierto" if days != 1 else "1 día abierto": min(days / 30, 3.0),
     }
     words = danger_words(r.text)
     if words:
-        parts[f"peligro: {', '.join(words)}"] = min(sum(DANGER[w] for w in words), 5)
+        parts[f"peligro: {', '.join(SPELLED.get(w, w) for w in words)}"] = min(sum(DANGER[w] for w in words), 5)
     if r.reopened:
         parts["se marcó arreglado y volvió"] = 1.5
     score = round(sum(parts.values()), 2)

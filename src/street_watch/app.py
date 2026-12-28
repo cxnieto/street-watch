@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from .extract import by_model, by_rules
 from .photos import check, public_copy
 from .store import Store, data_dir
-from .triage import CATEGORY_WEIGHT, Report, duplicates, priority
+from .triage import CATEGORY_NAMES, CATEGORY_WEIGHT, Report, duplicates, priority
 
 MAX_BYTES = 12 * 1024 * 1024
 PAGE = Path(__file__).with_name("page.html")
@@ -84,7 +84,7 @@ def create_app(store: Store | None = None, admin_token: str | None = None, llm: 
                 },
             )
         new_id = db.add(f["calle"], f["referencia"], f["categoria"], text, name, result.hash, result.gps)
-        return {"id": new_id, **f, "gps": result.gps}
+        return {"id": new_id, **f, "tipo": CATEGORY_NAMES[f["categoria"]], "gps": result.gps}
 
     @app.post("/api/reports/{report_id}/confirm")
     async def confirm(
