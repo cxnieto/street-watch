@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
@@ -34,11 +35,11 @@ def create_app(store: Store | None = None, admin_token: str | None = None, llm: 
         data = await photo.read(MAX_BYTES + 1)
         if len(data) > MAX_BYTES:
             raise HTTPException(413, "La foto pesa más de 12 MB")
-        result = check(data)
+        result = await run_in_threadpool(check, data)
         if not result.ok:
             raise HTTPException(422, {"message": "La foto no sirve todavía", "problems": result.problems})
         name = f"{uuid.uuid4().hex}.jpg"
-        (photos / name).write_bytes(public_copy(data))
+        (photos / name).write_bytes(await run_in_threadpool(public_copy, data))
         return name, result
 
     def fields(text: str, street: str, category: str) -> dict:
@@ -46,7 +47,7 @@ def create_app(store: Store | None = None, admin_token: str | None = None, llm: 
         if model and not (street and category):
             try:
                 found = by_model(text, model)
-            except OSError:
+            except (OSError, ValueError):
                 pass
         return {
             "calle": street.strip() or found["calle"],
@@ -66,7 +67,7 @@ def create_app(store: Store | None = None, admin_token: str | None = None, llm: 
         force: Annotated[bool, Form()] = False,
         photo: Annotated[UploadFile | None, File()] = None,
     ):
-        f = fields(text, street, category)
+        f = await run_in_threadpool(fields, text, street, category)
         if not f["calle"]:
             raise HTTPException(422, {"message": "Escribe la calle. No la encontré en tu mensaje.", "problems": []})
         name, result = await read_photo(photo)
@@ -90,9 +91,10 @@ def create_app(store: Store | None = None, admin_token: str | None = None, llm: 
     async def confirm(
         report_id: int, text: Annotated[str, Form()] = "", photo: Annotated[UploadFile | None, File()] = None
     ):
-        name, _ = await read_photo(photo)
-        if not db.confirm(report_id, text, name):
+        if not db.get(report_id):
             raise HTTPException(404, "Reporte no encontrado")
+        name, _ = await read_photo(photo)
+        db.confirm(report_id, text, name)
         return {"ok": True}
 
     @app.get("/api/queue")

@@ -33,7 +33,7 @@ Closing a report needs the maintenance token (`STREET_WATCH_ADMIN_TOKEN`).
 | Different photos wrongly taken as the same | 3 of 3,160 pairs |
 | Usable photos accepted / blurry, dark, burnt and tiny ones rejected | 40 of 40 / 160 of 160 |
 | Repeated reports found by street and category (precision / recall) | 1.00 / 0.98 |
-| Street found in the complaint by rules | 75 of 120 |
+| Street found in the complaint by rules | 82 of 120 |
 | … when the street was written in lowercase | 5 of 43 |
 | Category right | 120 of 120 |
 
@@ -48,9 +48,11 @@ What these say:
 
 | | Rules | qwen2.5 1.5B | qwen2.5 7B |
 |---|---:|---:|---:|
-| Street found | 75 | 96 | 111 |
+| Street found | 82 | 96 | 111 |
 | … written in lowercase (43) | 5 | 27 | 37 |
 | Category right | 120 | 114 | 120 |
+
+The two model columns were measured when the rules found 75 of 120; the seven names with initials or articles they missed then (`Vía Ricardo J. Alfaro`, `Avenida de los Mártires`) are found now.
 
 Any street the model returns that is not in the complaint is discarded, so a wrong answer falls back to the rules instead of inventing a place. Category stays with the rules: on fixed words like "hueco" or "se inunda" they are already right.
 

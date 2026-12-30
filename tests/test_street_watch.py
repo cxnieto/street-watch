@@ -118,3 +118,56 @@ def test_only_maintenance_can_close(client):
 def test_missing_street_and_photo(client):
     assert post(client, "hay un hueco", scene(1)).status_code == 422
     assert client.post("/api/reports", data={"text": "Hueco en la Calle 50"}).status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("text", "street"),
+    [
+        ("Hueco en Calle 50 y se llena de agua", "Calle 50"),
+        ("Hueco en Calle 50 B", "Calle 50 B"),
+        ("Se inunda la Avenida de los Mártires cada tarde", "Avenida de los Mártires"),
+        ("Hueco en la Vía Ricardo J. Alfaro frente al banco", "Vía Ricardo J. Alfaro"),
+        ("La calle está rota", ""),
+    ],
+)
+def test_streets_with_numbers_initials_and_articles(text, street):
+    assert by_rules(text)["calle"] == street
+
+
+@pytest.mark.parametrize("reply", [b"not json", b"[]", b'{"error": "x"}', b'{"response": "{\\"calle\\": \\"V"}'])
+def test_a_broken_model_reply_falls_back_to_the_rules(tmp_path, monkeypatch, reply):
+    monkeypatch.setenv("STREET_WATCH_DATA", str(tmp_path))
+    monkeypatch.setattr("street_watch.extract.urllib.request.urlopen", lambda *a, **k: io.BytesIO(reply))
+    with_model = TestClient(create_app(Store(tmp_path / "r.db"), llm="any"))
+    r = post(with_model, "Hueco en la Vía España", scene(1))
+    assert r.status_code == 201 and r.json()["calle"] == "Vía España"
+
+
+def test_a_slow_model_does_not_stop_the_other_visitors(tmp_path, monkeypatch):
+    import threading
+
+    started, release = threading.Event(), threading.Event()
+
+    def slow(text, model):
+        started.set()
+        release.wait(10)
+        return by_rules(text)
+
+    monkeypatch.setenv("STREET_WATCH_DATA", str(tmp_path))
+    monkeypatch.setattr("street_watch.app.by_model", slow)
+    with TestClient(create_app(Store(tmp_path / "r.db"), llm="any")) as visitors:
+        waiting = threading.Thread(target=post, args=(visitors, "Hueco en la Vía España", scene(1)))
+        waiting.start()
+        assert started.wait(5)
+        answered = threading.Event()
+        threading.Thread(target=lambda: visitors.get("/api/queue") and answered.set(), daemon=True).start()
+        seen = answered.wait(3)
+        release.set()
+        waiting.join()
+    assert seen
+
+
+def test_a_photo_for_a_report_that_does_not_exist_is_not_kept(client, tmp_path):
+    files = {"photo": ("p.jpg", jpeg(scene(1)), "image/jpeg")}
+    assert client.post("/api/reports/99/confirm", files=files).status_code == 404
+    assert not list((tmp_path / "photos").iterdir())
